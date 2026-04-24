@@ -1,0 +1,66 @@
+const markdown = $input.first().json.text
+
+// quebra por linhas
+const lines = markdown.split('\n');
+
+const body = [];
+
+for (let line of lines) {
+  line = line.trim();
+
+  if (!line) continue;
+
+  // título (linha em CAPS ou com emoji no começo)
+  if (
+    line === line.toUpperCase() ||
+    /^[A-Z\s&()]+$/.test(line)
+  ) {
+    body.push({
+      type: "TextBlock",
+      text: line,
+      weight: "Bolder",
+      size: "Medium",
+      wrap: true,
+      spacing: "Large"
+    });
+    continue;
+  }
+
+  // bullet point
+  if (line.startsWith('•') || line.startsWith('-')) {
+    body.push({
+      type: "TextBlock",
+      text: line.replace(/^[-•]\s*/, '• '),
+      wrap: true,
+      spacing: "Small"
+    });
+    continue;
+  }
+
+  // texto normal
+  body.push({
+    type: "TextBlock",
+    text: line,
+    wrap: true,
+    spacing: "Small"
+  });
+}
+
+// retorno final pronto pro Teams
+return {
+  data: {
+      type: "message",
+      attachments: [
+        {
+          contentType: "application/vnd.microsoft.card.adaptive",
+          contentUrl: null,
+          content: {
+            $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+            type: "AdaptiveCard",
+            version: "1.2",
+            body
+          }
+        }
+      ]
+    }
+}
