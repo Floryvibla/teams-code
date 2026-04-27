@@ -1,0 +1,14 @@
+const periodo = Number($('Base').first().json.data_por_dia?.replace("d", "")) || 1;
+
+const items = $('Reading Google News RSS').all() || [];
+
+const agora = new Date();
+const limite = new Date(agora.getTime() - periodo * 24 * 60 * 60 * 1000);
+
+const resultado = items.filter(item => {
+  const data = new Date(item.json?.isoDate || item.json?.pubDate);
+
+  return !isNaN(data) && data >= limite;
+});
+
+return resultado.length ? resultado : [];
